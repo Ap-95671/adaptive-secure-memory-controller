@@ -15,12 +15,17 @@
     "status": "pending"
   },
   "official_inventor_and_filing_record": {
-    "status": "unverified; processed is not proof of filing/publication/grant"
+    "status": "unverified; processed is not proof of filing/publication/grant",
+    "evidence": "Draft disclosure form contains the four students; signature fields and draft text do not establish official inventorship, filing or release clearance."
   },
   "license_decision": {
     "status": "pending; no LICENSE added"
   },
   "approved_files_and_scope": {
     "status": "pending"
+  },
+  "documented_guidance": {
+    "status": "manuscript evidence only",
+    "evidence": "Both DOCX drafts acknowledge Dr. Inderjeet Kaur for guidance; official role and approval not verified"
   }
 }
