@@ -1,0 +1,46 @@
+{
+  "executed_at": "2026-11-02T10:36:23.375391+00:00",
+  "python": "3.11.16 (main, Aug 12 2026, 23:03:19) [Clang 21.0.0 (clang-2100.1.1.101)]",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "packages": {
+    "cryptography": "50.0.2",
+    "numpy": "1.26.4",
+    "scipy": "1.15.2",
+    "matplotlib": "3.9.4"
+  },
+  "source_sha256": {
+    "secure_ram/controller.py": "3b100cc440fad06074de6128fb68dcb8b025786b67a60ef58d3e713906dbbc03",
+    "secure_ram/experiments.py": "40a7610be1c0f8766347b159aff7526105edc6d09681d30caaef7c4410556782",
+    "secure_ram/research_validation.py": "2aee5869d3865425ef0acf09f42ffafbccfaaefe2a25f14a42766b3c505dd2b9",
+    "experiments/reproduce.py": "865837da68c2862397139a7b97611ffc137ec587d5e7f233ad4bc126be955b73"
+  },
+  "seeds": [
+    7,
+    19,
+    41,
+    53,
+    67,
+    79,
+    97,
+    109,
+    127,
+    149
+  ],
+  "operations": 600,
+  "page_count": 64,
+  "page_size": 4096,
+  "capacity": 65,
+  "default_costs": {
+    "memory": 40,
+    "crypto": 12,
+    "integrity": 8,
+    "metadata": 2,
+    "risk": 3,
+    "key": 30,
+    "mapping": 10,
+    "transition": 20
+  },
+  "workload": "original ordinary_heavy sensitivity and paired ordinary_heavy/probing traces; unchanged RNG draw order",
+  "command": "python experiments/reproduce.py --output NEW_DIRECTORY",
+  "no_api_calls": true
+}

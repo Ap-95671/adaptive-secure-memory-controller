@@ -1,0 +1,26 @@
+{
+  "visibility_required": "private",
+  "public_disclosure_authorized": false,
+  "authorship_and_order": {
+    "status": "pending",
+    "evidence": "existing manuscript lists Abhishek Prajapati, Aayush Garg, Adarsh Dubey, Akash Rajput, Inderjeet Kaur in that order; no agreement record found"
+  },
+  "code_ownership_and_contributions": {
+    "status": "pending"
+  },
+  "coauthor_disclosure_consent": {
+    "status": "pending"
+  },
+  "institutional_ip_disclosure_clearance": {
+    "status": "pending"
+  },
+  "official_inventor_and_filing_record": {
+    "status": "unverified; processed is not proof of filing/publication/grant"
+  },
+  "license_decision": {
+    "status": "pending; no LICENSE added"
+  },
+  "approved_files_and_scope": {
+    "status": "pending"
+  }
+}

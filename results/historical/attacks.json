@@ -1,0 +1,48 @@
+[
+  {
+    "scenario": "dump_and_tamper",
+    "level": 0,
+    "plaintext_visible": true,
+    "tamper": "silent_corruption"
+  },
+  {
+    "scenario": "dump_and_tamper",
+    "level": 1,
+    "plaintext_visible": false,
+    "tamper": "silent_corruption"
+  },
+  {
+    "scenario": "dump_and_tamper",
+    "level": 2,
+    "plaintext_visible": false,
+    "tamper": "detected_and_quarantined"
+  },
+  {
+    "scenario": "dump_and_tamper",
+    "level": 3,
+    "plaintext_visible": false,
+    "tamper": "detected_and_quarantined"
+  },
+  {
+    "scenario": "repeated_probing",
+    "denied": 3,
+    "final_level": 3,
+    "data_preserved": true
+  },
+  {
+    "scenario": "replay",
+    "result": "detected_and_quarantined"
+  },
+  {
+    "scenario": "epoch_rotation",
+    "remapped": true,
+    "key_changed": true,
+    "old_frame_scrubbed": true
+  },
+  {
+    "scenario": "release",
+    "key_reference_retired": true,
+    "old_handle_denied": true,
+    "physical_zeroization_proven": false
+  }
+]

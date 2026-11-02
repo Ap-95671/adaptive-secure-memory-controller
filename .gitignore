@@ -1,0 +1,9 @@
+.DS_Store
+Icon?
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+private/

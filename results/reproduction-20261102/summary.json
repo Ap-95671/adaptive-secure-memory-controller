@@ -1,0 +1,439 @@
+{
+  "source": "new local executions of unchanged hardened simulator",
+  "seeds": [
+    7,
+    19,
+    41,
+    53,
+    67,
+    79,
+    97,
+    109,
+    127,
+    149
+  ],
+  "default_weights": {
+    "memory": 40,
+    "crypto": 12,
+    "integrity": 8,
+    "metadata": 2,
+    "risk": 3,
+    "key": 30,
+    "mapping": 10,
+    "transition": 20
+  },
+  "original_sensitivity_rows_exactly_reproduced": 18,
+  "original_seed7_savings": [
+    {
+      "crypto_weight": 3,
+      "rotation_interval": 4,
+      "saving_percent": 39.53507361439124
+    },
+    {
+      "crypto_weight": 3,
+      "rotation_interval": 16,
+      "saving_percent": 19.354743370877603
+    },
+    {
+      "crypto_weight": 3,
+      "rotation_interval": 64,
+      "saving_percent": 19.094333655252647
+    },
+    {
+      "crypto_weight": 12,
+      "rotation_interval": 4,
+      "saving_percent": 45.960583153347734
+    },
+    {
+      "crypto_weight": 12,
+      "rotation_interval": 16,
+      "saving_percent": 28.759864779968293
+    },
+    {
+      "crypto_weight": 12,
+      "rotation_interval": 64,
+      "saving_percent": 28.539671107910213
+    },
+    {
+      "crypto_weight": 36,
+      "rotation_interval": 4,
+      "saving_percent": 56.679056390268435
+    },
+    {
+      "crypto_weight": 36,
+      "rotation_interval": 16,
+      "saving_percent": 43.99929534766982
+    },
+    {
+      "crypto_weight": 36,
+      "rotation_interval": 64,
+      "saving_percent": 43.838741436740804
+    }
+  ],
+  "original_seed7_range": [
+    19.094333655252647,
+    56.679056390268435
+  ],
+  "sensitivity": [
+    {
+      "crypto_weight": 3,
+      "rotation_interval": 4,
+      "saving_vs_full": {
+        "n": 10,
+        "mean": 39.773518199598186,
+        "sample_sd": 0.4674969097017327,
+        "min": 38.676782825216094,
+        "max": 40.24161235896149,
+        "t95_mean_interval": [
+          39.43909105673156,
+          40.10794534246481
+        ],
+        "median": 39.795913987963274
+      },
+      "adaptive_minus_static": {
+        "n": 10,
+        "mean": 1800,
+        "sample_sd": 0.0,
+        "min": 1800,
+        "max": 1800,
+        "t95_mean_interval": [
+          1800.0,
+          1800.0
+        ],
+        "median": 1800.0
+      }
+    },
+    {
+      "crypto_weight": 3,
+      "rotation_interval": 16,
+      "saving_vs_full": {
+        "n": 10,
+        "mean": 19.134285111941015,
+        "sample_sd": 0.3118587267185953,
+        "min": 18.65501946122815,
+        "max": 19.504544919157006,
+        "t95_mean_interval": [
+          18.911194818101293,
+          19.357375405780736
+        ],
+        "median": 19.163546242939958
+      },
+      "adaptive_minus_static": {
+        "n": 10,
+        "mean": 1800,
+        "sample_sd": 0.0,
+        "min": 1800,
+        "max": 1800,
+        "t95_mean_interval": [
+          1800.0,
+          1800.0
+        ],
+        "median": 1800.0
+      }
+    },
+    {
+      "crypto_weight": 3,
+      "rotation_interval": 64,
+      "saving_vs_full": {
+        "n": 10,
+        "mean": 18.898117332602872,
+        "sample_sd": 0.27334656088779447,
+        "min": 18.498287141598237,
+        "max": 19.259452411994783,
+        "t95_mean_interval": [
+          18.702576982553403,
+          19.093657682652342
+        ],
+        "median": 18.94499618683388
+      },
+      "adaptive_minus_static": {
+        "n": 10,
+        "mean": 1800,
+        "sample_sd": 0.0,
+        "min": 1800,
+        "max": 1800,
+        "t95_mean_interval": [
+          1800.0,
+          1800.0
+        ],
+        "median": 1800.0
+      }
+    },
+    {
+      "crypto_weight": 12,
+      "rotation_interval": 4,
+      "saving_vs_full": {
+        "n": 10,
+        "mean": 45.9636388759205,
+        "sample_sd": 0.5371933135613945,
+        "min": 44.881400767303745,
+        "max": 46.611556697227655,
+        "t95_mean_interval": [
+          45.579353929232816,
+          46.34792382260819
+        ],
+        "median": 46.05005616152129
+      },
+      "adaptive_minus_static": {
+        "n": 10,
+        "mean": 1800,
+        "sample_sd": 0.0,
+        "min": 1800,
+        "max": 1800,
+        "t95_mean_interval": [
+          1800.0,
+          1800.0
+        ],
+        "median": 1800.0
+      }
+    },
+    {
+      "crypto_weight": 12,
+      "rotation_interval": 16,
+      "saving_vs_full": {
+        "n": 10,
+        "mean": 28.34877899768974,
+        "sample_sd": 0.527095318218549,
+        "min": 27.574836237795086,
+        "max": 28.9402135275317,
+        "t95_mean_interval": [
+          27.971717721706835,
+          28.72584027367265
+        ],
+        "median": 28.474051782394877
+      },
+      "adaptive_minus_static": {
+        "n": 10,
+        "mean": 1800,
+        "sample_sd": 0.0,
+        "min": 1800,
+        "max": 1800,
+        "t95_mean_interval": [
+          1800.0,
+          1800.0
+        ],
+        "median": 1800.0
+      }
+    },
+    {
+      "crypto_weight": 12,
+      "rotation_interval": 64,
+      "saving_vs_full": {
+        "n": 10,
+        "mean": 28.148324334415197,
+        "sample_sd": 0.5328886762378662,
+        "min": 27.300240629108686,
+        "max": 28.769674129904676,
+        "t95_mean_interval": [
+          27.767118739764516,
+          28.529529929065877
+        ],
+        "median": 28.320158141570424
+      },
+      "adaptive_minus_static": {
+        "n": 10,
+        "mean": 1800,
+        "sample_sd": 0.0,
+        "min": 1800,
+        "max": 1800,
+        "t95_mean_interval": [
+          1800.0,
+          1800.0
+        ],
+        "median": 1800.0
+      }
+    },
+    {
+      "crypto_weight": 36,
+      "rotation_interval": 4,
+      "saving_vs_full": {
+        "n": 10,
+        "mean": 56.300463909170844,
+        "sample_sd": 0.7924105978336983,
+        "min": 55.128382113935004,
+        "max": 57.250090047780056,
+        "t95_mean_interval": [
+          55.7336075156605,
+          56.867320302681186
+        ],
+        "median": 56.522809509964645
+      },
+      "adaptive_minus_static": {
+        "n": 10,
+        "mean": 1800,
+        "sample_sd": 0.0,
+        "min": 1800,
+        "max": 1800,
+        "t95_mean_interval": [
+          1800.0,
+          1800.0
+        ],
+        "median": 1800.0
+      }
+    },
+    {
+      "crypto_weight": 36,
+      "rotation_interval": 16,
+      "saving_vs_full": {
+        "n": 10,
+        "mean": 43.27891542332512,
+        "sample_sd": 0.9489921227900702,
+        "min": 41.90164234830611,
+        "max": 44.22954409099624,
+        "t95_mean_interval": [
+          42.60004735459265,
+          43.95778349205759
+        ],
+        "median": 43.54049228817326
+      },
+      "adaptive_minus_static": {
+        "n": 10,
+        "mean": 1800,
+        "sample_sd": 0.0,
+        "min": 1800,
+        "max": 1800,
+        "t95_mean_interval": [
+          1800.0,
+          1800.0
+        ],
+        "median": 1800.0
+      }
+    },
+    {
+      "crypto_weight": 36,
+      "rotation_interval": 64,
+      "saving_vs_full": {
+        "n": 10,
+        "mean": 43.13147789682656,
+        "sample_sd": 0.9677602189690884,
+        "min": 41.55739651682565,
+        "max": 44.1740140436091,
+        "t95_mean_interval": [
+          42.43918394088085,
+          43.82377185277227
+        ],
+        "median": 43.50570087085276
+      },
+      "adaptive_minus_static": {
+        "n": 10,
+        "mean": 1800,
+        "sample_sd": 0.0,
+        "min": 1800,
+        "max": 1800,
+        "t95_mean_interval": [
+          1800.0,
+          1800.0
+        ],
+        "median": 1800.0
+      }
+    }
+  ],
+  "primary": [
+    {
+      "workload": "ordinary_heavy",
+      "static_total": {
+        "n": 10,
+        "mean": 2340708.8,
+        "sample_sd": 50759.92921105299,
+        "min": 2291736,
+        "max": 2463768,
+        "t95_mean_interval": [
+          2304397.3340932094,
+          2377020.2659067903
+        ],
+        "median": 2337304.0
+      },
+      "adaptive_total": {
+        "n": 10,
+        "mean": 2342508.8,
+        "sample_sd": 50759.92921105299,
+        "min": 2293536,
+        "max": 2465568,
+        "t95_mean_interval": [
+          2306197.3340932094,
+          2378820.2659067903
+        ],
+        "median": 2339104.0
+      },
+      "paired_difference": {
+        "n": 10,
+        "mean": 1800,
+        "sample_sd": 0.0,
+        "min": 1800,
+        "max": 1800,
+        "t95_mean_interval": [
+          1800.0,
+          1800.0
+        ],
+        "median": 1800.0
+      },
+      "mean_paired_overhead_percent": {
+        "n": 10,
+        "mean": 0.07693140278707711,
+        "sample_sd": 0.001620533379768992,
+        "min": 0.0730588269674648,
+        "max": 0.07854307826031803,
+        "t95_mean_interval": [
+          0.0757721430425327,
+          0.07809066253162152
+        ],
+        "median": 0.07701182815057495
+      },
+      "ratio_of_means_overhead_percent": 0.07689978351856919
+    },
+    {
+      "workload": "probing",
+      "static_total": {
+        "n": 10,
+        "mean": 2378576,
+        "sample_sd": 57957.354682367775,
+        "min": 2309712,
+        "max": 2521168,
+        "t95_mean_interval": [
+          2337115.8060772256,
+          2420036.1939227744
+        ],
+        "median": 2368464.0
+      },
+      "adaptive_total": {
+        "n": 10,
+        "mean": 2987560,
+        "sample_sd": 72271.75098965786,
+        "min": 2876056,
+        "max": 3114512,
+        "t95_mean_interval": [
+          2935859.9038242637,
+          3039260.0961757363
+        ],
+        "median": 2971152.0
+      },
+      "paired_difference": {
+        "n": 10,
+        "mean": 608984,
+        "sample_sd": 31365.510456905085,
+        "min": 566344,
+        "max": 663924,
+        "t95_mean_interval": [
+          586546.4654859253,
+          631421.5345140747
+        ],
+        "median": 600896.0
+      },
+      "mean_paired_overhead_percent": {
+        "n": 10,
+        "mean": 25.608748660937422,
+        "sample_sd": 1.2926703642251667,
+        "min": 23.534488776630514,
+        "max": 27.694310829864598,
+        "t95_mean_interval": [
+          24.684027988768722,
+          26.533469333106122
+        ],
+        "median": 25.471384309073166
+      },
+      "ratio_of_means_overhead_percent": 25.602881724191274
+    }
+  ],
+  "uncertainty": "Student-t interval for mean across independent pseudorandom workload seeds, n=10, sample SD n-1. Normality is an approximation; synthetic traces are not a population sample. Configurations are sensitivity axes, not random replicates; no CI across configurations. No hypothesis test or superiority claim. Zero-SD paired benign cost is a deterministic accounting effect.",
+  "hardware_claims": false
+}

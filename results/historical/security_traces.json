@@ -1,0 +1,67 @@
+[
+  {
+    "scenario": "level_security",
+    "level": 0,
+    "plaintext_visible": true,
+    "unauthorized_access": "detected",
+    "tamper_detection": "not_detected",
+    "confidentiality_expected": false,
+    "integrity_expected": false,
+    "behavior_matches_level_definition": true
+  },
+  {
+    "scenario": "level_security",
+    "level": 1,
+    "plaintext_visible": false,
+    "unauthorized_access": "detected",
+    "tamper_detection": "not_detected",
+    "confidentiality_expected": true,
+    "integrity_expected": false,
+    "behavior_matches_level_definition": true
+  },
+  {
+    "scenario": "level_security",
+    "level": 2,
+    "plaintext_visible": false,
+    "unauthorized_access": "detected",
+    "tamper_detection": "detected",
+    "confidentiality_expected": true,
+    "integrity_expected": true,
+    "behavior_matches_level_definition": true
+  },
+  {
+    "scenario": "level_security",
+    "level": 3,
+    "plaintext_visible": false,
+    "unauthorized_access": "detected",
+    "tamper_detection": "detected",
+    "confidentiality_expected": true,
+    "integrity_expected": true,
+    "behavior_matches_level_definition": true
+  },
+  {
+    "scenario": "authenticated_replay",
+    "level": 2,
+    "replay_detection": "detected",
+    "behavior_matches_level_definition": true
+  },
+  {
+    "scenario": "authenticated_replay",
+    "level": 3,
+    "replay_detection": "detected",
+    "behavior_matches_level_definition": true
+  },
+  {
+    "scenario": "transition_abort",
+    "level": 2,
+    "result": "old_mapping_preserved",
+    "behavior_matches_level_definition": true
+  },
+  {
+    "scenario": "key_lifecycle",
+    "level": 3,
+    "result": "stale_handle_denied",
+    "key_status": "RETIRED",
+    "behavior_matches_level_definition": true
+  }
+]

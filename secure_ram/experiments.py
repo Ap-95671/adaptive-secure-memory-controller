@@ -1,0 +1,361 @@
+"""Reproducible traces, attack demonstrations and machine-readable reports."""
+from dataclasses import asdict, replace
+from pathlib import Path
+import csv
+import json
+import random
+import statistics
+
+from .controller import Controller, Costs, AccessDenied, IntegrityViolation, PageUnavailable
+
+
+def attacks():
+    outcomes = []
+    for level in range(4):
+        c = Controller(page_size=256)
+        p = c.allocate(sensitivity=level, data=b"TOKEN-EXAMPLE-123")
+        visible = b"TOKEN-EXAMPLE-123" in c.raw_dump()[c.pages[p].slot]
+        c.tamper(p)
+        try:
+            modified = c.read(p, length=17)
+            result = "silent_corruption" if modified != b"TOKEN-EXAMPLE-123" else "unchanged"
+        except IntegrityViolation:
+            result = "detected_and_quarantined"
+        outcomes.append(dict(scenario="dump_and_tamper", level=level,
+                             plaintext_visible=visible, tamper=result))
+    c = Controller(page_size=256)
+    p = c.allocate(sensitivity=1, data=b"sensitive")
+    for _ in range(3):
+        try:
+            c.read(p, actor=999)
+        except AccessDenied:
+            pass
+    outcomes.append(dict(scenario="repeated_probing", denied=c.metrics["unauthorized_detections"],
+                         final_level=c.pages[p].level,
+                         data_preserved=c.read(p, length=9) == b"sensitive"))
+    c = Controller(page_size=256)
+    p = c.allocate(sensitivity=2, data=b"old")
+    raw = c.raw_dump()[c.pages[p].slot]
+    c.write(p, b"new")
+    c.replay(p, raw)
+    try:
+        c.read(p)
+        replay = "missed"
+    except IntegrityViolation:
+        replay = "detected_and_quarantined"
+    outcomes.append(dict(scenario="replay", result=replay))
+    c = Controller(page_size=256, rotation_interval=2)
+    p = c.allocate(sensitivity=3, data=b"ephemeral")
+    slot, key = c.pages[p].slot, c.pages[p].key
+    for _ in range(3):
+        c.read(p)
+    outcomes.append(dict(scenario="epoch_rotation", remapped=c.pages[p].slot != slot,
+                         key_changed=c.pages[p].key != key,
+                         old_frame_scrubbed=not any(c.ram[slot])))
+    saved = c.pages[p]
+    c.release(p)
+    try:
+        c.read(p)
+        denied = False
+    except PageUnavailable:
+        denied = True
+    outcomes.append(dict(scenario="release", key_reference_retired=saved.key is None,
+                         old_handle_denied=denied, physical_zeroization_proven=False))
+    return outcomes
+
+
+WORKLOADS = {
+    "ordinary_heavy": (52, 6, 4, 2),
+    "balanced": (16, 16, 16, 16),
+    "critical_heavy": (4, 4, 8, 48),
+    "all_critical": (0, 0, 0, 64),
+    "probing": (16, 16, 16, 16),
+}
+
+
+def run_trace(mode, workload, seed, operations=600, costs=None, rotation=16):
+    rng = random.Random(seed)
+    c = Controller(mode=mode, seed=seed, costs=costs, rotation_interval=rotation)
+    labels = [level for level, count in enumerate(WORKLOADS[workload]) for _ in range(count)]
+    pages = [c.allocate(sensitivity=s, data=f"page-{i}".encode()) for i, s in enumerate(labels)]
+    setup_cycles = c.metrics["cycles"]
+    for n in range(operations):
+        pid = rng.choice(pages)
+        if workload == "probing" and n % 5 == 0:
+            try:
+                c.read(pid, actor=99)
+            except AccessDenied:
+                pass
+        elif rng.random() < .3:
+            c.write(pid, f"value-{n:06}".encode(), offset=32)
+        else:
+            c.read(pid, offset=0, length=64)
+    return dict(workload=workload, seed=seed, operations=operations,
+                setup_cycles=setup_cycles, request_cycles=c.metrics["cycles"] - setup_cycles,
+                rotation_interval=rotation, **c.summary())
+
+
+def generate(output="results"):
+    out = Path(output)
+    out.mkdir(parents=True, exist_ok=True)
+    rows = [run_trace(mode, workload, seed) for workload in WORKLOADS
+            for seed in (7, 19, 41) for mode in ("normal", "full", "adaptive")]
+    (out / "benchmark.json").write_text(json.dumps(dict(
+        disclosure="Assumed page-granular serialized cycles; not physical RAM measurements.",
+        costs=asdict(Costs()), runs=rows), indent=2))
+    fields = sorted(set().union(*(r.keys() for r in rows)))
+    with (out / "benchmark.csv").open("w", newline="") as f:
+        writer = csv.DictWriter(f, fields)
+        writer.writeheader()
+        writer.writerows(rows)
+    outcomes = attacks()
+    (out / "attacks.json").write_text(json.dumps(outcomes, indent=2))
+    sensitivity = []
+    for crypto_cost in (3, 12, 36):
+        for interval in (4, 16, 64):
+            costs = replace(Costs(), crypto=crypto_cost)
+            for mode in ("full", "adaptive"):
+                row = run_trace(mode, "ordinary_heavy", 7, costs=costs, rotation=interval)
+                sensitivity.append(dict(crypto_cost=crypto_cost, **row))
+    (out / "sensitivity.json").write_text(json.dumps(sensitivity, indent=2))
+    table = ["# Simulation results", "", "Generated by `python -m secure_ram benchmark`.", "",
+             "All cycles are model assumptions. Mean and sample standard deviation across seeds 7, 19 and 41.", "",
+             "| Workload | Normal cycles | Full cycles | Adaptive cycles | Adaptive saving vs full |",
+             "|---|---:|---:|---:|---:|"]
+    for workload in WORKLOADS:
+        vals = {mode: [r["cycles"] for r in rows if r["workload"] == workload and r["mode"] == mode]
+                for mode in ("normal", "full", "adaptive")}
+        means = {m: statistics.mean(v) for m, v in vals.items()}
+        display = [f"{means[m]:,.0f} ± {statistics.stdev(vals[m]):,.0f}" for m in vals]
+        table.append(f"| {workload} | " + " | ".join(display) + f" | {100*(1-means['adaptive']/means['full']):.2f}% |")
+    table += ["", "Totals include allocation, read-modify-write, migrations, retired-frame scrubs, key generation and request overhead.",
+              "Rows use identical logical traces across modes. Uniform ACLs remain enabled in all modes.",
+              "A 64-byte CPU request fetches/authenticates a full 4 KiB page in this prototype.",
+              "Full mode uses Level 3 everywhere, including periodic migration. It is a defined comparison policy, not a model of Intel/AMD products.",
+              "The all-critical workload is an adverse control: adaptive policy adds risk-evaluation overhead with no protection savings.",
+              "Sensitivity results vary the crypto cost and rotation interval. They are parameter sweeps, not confidence intervals or hardware predictions.", ""]
+    (out / "summary.md").write_text("\n".join(table))
+    return rows
+
+
+# Extended teacher-package experiments. The original generate() output remains
+# byte-for-byte stable so the previously delivered benchmark is preserved.
+WORKLOAD_PATTERNS = (
+    "sequential",
+    "random",
+    "mixed",
+    "mostly_normal",
+    "security_heavy",
+    "attack",
+)
+
+
+def generate_workload(pattern, page_count=32, operations=240, seed=7):
+    """Create a deterministic logical trace independent of controller policy."""
+    if pattern not in WORKLOAD_PATTERNS:
+        raise ValueError(f"Unknown workload pattern: {pattern}")
+    if type(page_count) is not int or page_count < 4:
+        raise ValueError("Page count must be an integer of at least four")
+    if type(operations) is not int or operations < 1:
+        raise ValueError("Operations must be a positive integer")
+    if type(seed) is not int or isinstance(seed, bool):
+        raise ValueError("Seed must be an integer")
+    rng = random.Random(seed)
+    distributions = {
+        "sequential": (8, 8, 8, 8),
+        "random": (8, 8, 8, 8),
+        "mixed": (13, 9, 6, 4),
+        "mostly_normal": (24, 5, 2, 1),
+        "security_heavy": (3, 5, 10, 14),
+        "attack": (8, 8, 8, 8),
+    }
+    base = distributions[pattern]
+    expanded = [level for level, count in enumerate(base) for _ in range(count)]
+    sensitivities = [expanded[(i * len(expanded)) // page_count] for i in range(page_count)]
+    actions = []
+    high_pages = [i for i, level in enumerate(sensitivities) if level >= 2]
+    for index in range(operations):
+        if pattern == "sequential":
+            page_index = index % page_count
+        elif pattern == "mixed" and index % 2 == 0:
+            page_index = index % page_count
+        elif pattern == "security_heavy" and high_pages and index % 4:
+            page_index = rng.choice(high_pages)
+        else:
+            page_index = rng.randrange(page_count)
+        actor = 1
+        valid = True
+        if pattern == "attack" and index % 19 == 0:
+            page_index = page_count
+            valid = False
+        elif pattern == "attack" and index % 5 == 0:
+            actor = 999
+        operation = "write" if rng.random() < (0.35 if pattern == "mixed" else 0.25) else "read"
+        actions.append(dict(index=index, page_index=page_index, valid=valid,
+                            operation=operation, actor=actor,
+                            elevated_context=bool(pattern in ("security_heavy", "attack")
+                                                  and valid and index % 23 == 0)))
+    return dict(pattern=pattern, seed=seed, page_count=page_count,
+                operations=operations, sensitivities=sensitivities, actions=actions)
+
+
+def run_workload(mode, pattern, seed, operations=240, page_count=32):
+    """Execute one extended workload and expose detailed, auditable counters."""
+    import time
+    trace = generate_workload(pattern, page_count=page_count, operations=operations, seed=seed)
+    controller = Controller(mode=mode, page_size=512, capacity=page_count + 1,
+                            seed=seed, rotation_interval=16)
+    page_ids = []
+    markers = {}
+    for index, sensitivity in enumerate(trace["sensitivities"]):
+        marker = f"PAGE-{index:03}-SECRET".encode()
+        lifetime = operations + 50 if index % 7 == 0 else None
+        pid = controller.allocate(sensitivity=sensitivity, data=marker, lifetime=lifetime)
+        page_ids.append(pid)
+        markers[pid] = marker
+    setup_cycles = controller.metrics["cycles"]
+    started = time.perf_counter()
+    attempted = succeeded = denied = invalid = 0
+    for action in trace["actions"]:
+        attempted += 1
+        if not action["valid"]:
+            pid = page_count + 1000
+        else:
+            pid = page_ids[action["page_index"]]
+        try:
+            if action["elevated_context"]:
+                controller.set_context(pid, True)
+            if action["operation"] == "write":
+                controller.write(pid, f"V{action['index']:06}".encode(),
+                                 actor=action["actor"], offset=32)
+            else:
+                controller.read(pid, actor=action["actor"], offset=0, length=64)
+            reset_context = action["elevated_context"] and pid in controller.pages
+            if reset_context:
+                controller.set_context(pid, False)
+            succeeded += 1
+        except AccessDenied:
+            denied += 1
+        except PageUnavailable:
+            invalid += 1
+    observed_runtime_ms = round((time.perf_counter() - started) * 1000, 3)
+    active = list(controller.pages.values())
+    level_pages = {level: sum(p.level == level for p in active) for level in range(4)}
+    sensitive = [p for p in active if p.sensitivity >= 1]
+    hidden = 0
+    for p in sensitive:
+        if markers[p.pid] not in controller.ram[p.slot]:
+            hidden += 1
+    summary = controller.detailed_summary()
+    result = dict(pattern=pattern, seed=seed, attempted_operations=attempted,
+                  successful_operations=succeeded, denied_operations=denied,
+                  invalid_operations=invalid, setup_cycles=setup_cycles,
+                  request_cycles=controller.metrics["cycles"] - setup_cycles,
+                  observed_runtime_ms=observed_runtime_ms,
+                  confidentiality_success_rate=round(100 * hidden / len(sensitive), 2)
+                  if sensitive else 100.0,
+                  live_level_0_pages=level_pages[0], live_level_1_pages=level_pages[1],
+                  live_level_2_pages=level_pages[2], live_level_3_pages=level_pages[3],
+                  event_count=len(controller.events))
+    result.update(summary)
+    return result
+
+
+def security_experiments():
+    """Produce traceable security outcomes without claiming formal proof."""
+    rows = []
+    for level in range(4):
+        c = Controller(page_size=256)
+        pid = c.allocate(sensitivity=level, data=b"SECURITY-MARKER")
+        raw_visible = b"SECURITY-MARKER" in c.raw_dump()[c.pages[pid].slot]
+        try:
+            c.read(pid, actor=999)
+            unauthorized = "missed"
+        except AccessDenied:
+            unauthorized = "detected"
+        c = Controller(page_size=256)
+        pid = c.allocate(sensitivity=level, data=b"SECURITY-MARKER")
+        c.tamper(pid)
+        try:
+            c.read(pid, length=15)
+            tamper = "not_detected"
+        except IntegrityViolation:
+            tamper = "detected"
+        rows.append(dict(scenario="level_security", level=level,
+                         plaintext_visible=raw_visible,
+                         unauthorized_access=unauthorized,
+                         tamper_detection=tamper,
+                         confidentiality_expected=level >= 1,
+                         integrity_expected=level >= 2,
+                         behavior_matches_level_definition=(
+                             raw_visible == (level == 0)
+                             and unauthorized == "detected"
+                             and (tamper == "detected") == (level >= 2))))
+    for level in (2, 3):
+        c = Controller(page_size=256)
+        pid = c.allocate(sensitivity=level, data=b"old")
+        old = c.raw_dump()[c.pages[pid].slot]
+        c.write(pid, b"new")
+        c.replay(pid, old)
+        try:
+            c.read(pid)
+            replay = "not_detected"
+        except IntegrityViolation:
+            replay = "detected"
+        rows.append(dict(scenario="authenticated_replay", level=level,
+                         replay_detection=replay,
+                         behavior_matches_level_definition=replay == "detected"))
+    c = Controller(page_size=256)
+    pid = c.allocate(sensitivity=2, data=b"committed")
+    original = c.pages[pid]
+    try:
+        c._migrate(original, 3, "injected_abort", fail_before_commit=True)
+        abort_result = "unexpected_commit"
+    except RuntimeError:
+        abort_result = ("old_mapping_preserved" if c.pages[pid] is original
+                        and c.read(pid, length=9) == b"committed" else "preservation_failed")
+    rows.append(dict(scenario="transition_abort", level=2,
+                     result=abort_result,
+                     behavior_matches_level_definition=abort_result == "old_mapping_preserved"))
+    c = Controller(page_size=256)
+    pid = c.allocate(sensitivity=3, data=b"released")
+    c.release(pid)
+    try:
+        c.read(pid)
+        lifecycle = "stale_handle_accepted"
+    except PageUnavailable:
+        lifecycle = "stale_handle_denied"
+    rows.append(dict(scenario="key_lifecycle", level=3, result=lifecycle,
+                     key_status=list(c.key_lifecycle().values())[0]["status"],
+                     behavior_matches_level_definition=lifecycle == "stale_handle_denied"))
+    return rows
+
+
+def generate_extended(output="results"):
+    """Write additional raw results; never replace the original benchmark files."""
+    out = Path(output)
+    out.mkdir(parents=True, exist_ok=True)
+    rows = [run_workload(mode, pattern, seed)
+            for pattern in WORKLOAD_PATTERNS
+            for seed in (7, 19, 41)
+            for mode in ("normal", "full", "adaptive")]
+    payload = dict(
+        disclosure=("Observed Python runtime and assumed serialized cycle costs are "
+                    "simulation results, not measurements from a physical RAM controller."),
+        workload_patterns=list(WORKLOAD_PATTERNS),
+        runs=rows,
+    )
+    (out / "extended_benchmark.json").write_text(json.dumps(payload, indent=2) + "\n")
+    fields = sorted(set().union(*(row.keys() for row in rows)))
+    with (out / "extended_benchmark.csv").open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, fields)
+        writer.writeheader()
+        writer.writerows(rows)
+    security = security_experiments()
+    (out / "security_traces.json").write_text(json.dumps(security, indent=2) + "\n")
+    security_fields = sorted(set().union(*(row.keys() for row in security)))
+    with (out / "security_traces.csv").open("w", newline="") as handle:
+        writer = csv.DictWriter(handle, security_fields)
+        writer.writeheader()
+        writer.writerows(security)
+    return rows, security

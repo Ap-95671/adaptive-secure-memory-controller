@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "PRIVATE review metadata only. Names/order are transcribed from the existing manuscript, not a claim of agreed software/paper authorship or approved disclosure. Do not publish until all approvals are recorded."
+title: "Context-Aware Adaptive Secure Memory Controller with Transactional Page Protection and Ephemeral Mapping"
+type: software
+authors:
+  - family-names: Prajapati
+    given-names: Abhishek
+  - family-names: Garg
+    given-names: Aayush
+  - family-names: Dubey
+    given-names: Adarsh
+  - family-names: Rajput
+    given-names: Akash
+  - family-names: Kaur
+    given-names: Inderjeet
+repository-code: "https://github.com/Ap-95671/adaptive-secure-memory-controller"
+abstract: "Private Python simulation and reproducibility review; no hardware validation, accepted paper or granted patent is claimed."

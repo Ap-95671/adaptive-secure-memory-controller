@@ -1,0 +1,26 @@
+{
+  "passed": true,
+  "python": "3.12.14",
+  "tests_passed": 41,
+  "comparison_runs": 45,
+  "sensitivity_runs": 18,
+  "reference_files_unchanged": [
+    "benchmark.json",
+    "benchmark.csv",
+    "sensitivity.json",
+    "attacks.json",
+    "summary.md"
+  ],
+  "cli_demo_matches": true,
+  "hdl_verified": false,
+  "source_sha256": {
+    "secure_ram/__init__.py": "9784681750d4e9e6c8f57352b7c48116e8f9bf75531c13d36fda763f02af3f7b",
+    "secure_ram/__main__.py": "d33020d125127730753a1f00776e062fcf898e77f01135e727aad7791c7f8d1d",
+    "secure_ram/controller.py": "cce15d49db653dc0630174ef6ea8f6465aec9abd12a8e5eb5dfbfcf0a873ad9f",
+    "secure_ram/experiments.py": "40a7610be1c0f8766347b159aff7526105edc6d09681d30caaef7c4410556782",
+    "tests/test_controller.py": "04577bdfe563ee2829edb19284a39a978add21408bbb0d43229071b87dc411b0",
+    "tests/test_experiments.py": "f423ce7a1a05750b451fac397c28c31fc28cfd574ae338f6edbe64240b9c5397",
+    "tests/test_extended.py": "5c1c119cd5d4b472545fc61173b59a1d6f938ddbb2fe8b5b1823e2f28db588c4",
+    "tests/test_validation.py": "73c046e0cd3bc2ab2ec3880091d032daf445b6daf3bf633b6591fcc0ebb20a81"
+  }
+}

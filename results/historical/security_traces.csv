@@ -1,0 +1,9 @@
+behavior_matches_level_definition,confidentiality_expected,integrity_expected,key_status,level,plaintext_visible,replay_detection,result,scenario,tamper_detection,unauthorized_access
+True,False,False,,0,True,,,level_security,not_detected,detected
+True,True,False,,1,False,,,level_security,not_detected,detected
+True,True,True,,2,False,,,level_security,detected,detected
+True,True,True,,3,False,,,level_security,detected,detected
+True,,,,2,,detected,,authenticated_replay,,
+True,,,,3,,detected,,authenticated_replay,,
+True,,,,2,,,old_mapping_preserved,transition_abort,,
+True,,,RETIRED,3,,,stale_handle_denied,key_lifecycle,,
